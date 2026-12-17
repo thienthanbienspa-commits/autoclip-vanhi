@@ -1,0 +1,268 @@
+name: AutoClip project queue
+run-name: AutoClip queue - ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths: ['queue/job.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AUTOCLIP_PROJECT_REQUIRED: "1"
+
+concurrency:
+  group: autoclip-project-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      job_id: ${{ steps.job.outputs.job_id }}
+      operation: ${{ steps.job.outputs.operation }}
+      source_url: ${{ steps.job.outputs.source_url }}
+      export_tag: ${{ steps.job.outputs.export_tag }}
+      language: ${{ steps.job.outputs.language }}
+      model: ${{ steps.job.outputs.model }}
+      aspect: ${{ steps.job.outputs.aspect }}
+      matrix: ${{ steps.job.outputs.matrix }}
+      refresh_subtitles: ${{ steps.job.outputs.refresh_subtitles }}
+      subtitle_model: ${{ steps.job.outputs.subtitle_model }}
+      source_sha256: ${{ steps.job.outputs.source_sha256 }}
+      plan_sha256: ${{ steps.job.outputs.plan_sha256 }}
+      visual_scan: ${{ steps.job.outputs.visual_scan }}
+      brand_sha256: ${{ steps.job.outputs.brand_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify immutable Core snapshot and fonts
+        run: python3 scripts/verify_core.py
+      - name: Validate queue request
+        id: job
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json, os, re, math
+          from pathlib import Path
+          j = json.loads(Path("queue/job.json").read_text(encoding="utf-8"))
+          import sys; sys.path.insert(0,"scripts")
+          from brand_profile import validate_job
+          validate_job(j)
+          allowed = {"prepare","cut","scan_cut","export","prepare_and_export"}
+          op = j.get("operation")
+          if op not in allowed:
+              raise ValueError("Invalid operation")
+          def ident(s):
+              return isinstance(s, str) and bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", s))
+          job_id = j.get("job_id")
+          if not ident(job_id):
+              raise ValueError("Invalid job_id")
+          src = j.get("source_tag", "")
+          export = j.get("export_tag", "")
+          if (src or op in {"prepare","cut","scan_cut","prepare_and_export"}) and not (isinstance(src,str) and src.startswith("src-") and ident(src[4:])):
+              raise ValueError("The source must be a src-* release in this repository")
+          if (export or op in {"export","prepare_and_export"}) and not (isinstance(export,str) and export.startswith("clip-") and ident(export[5:])):
+              raise ValueError("The export must be a clip-* release in this repository")
+          language = j.get("language","vi")
+          model = j.get("whisper_model","small")
+          aspect = j.get("aspect","vertical")
+          if language not in {"vi","en","auto"} or model not in {"tiny","base","small","medium"} or aspect not in {"vertical","horizontal","original"}:
+              raise ValueError("Invalid language, model or aspect")
+          import sys
+          sys.path.insert(0,"scripts")
+          from retry_plan import root_plan, indices
+          from source_identity import valid_sha
+          fingerprint = j.get("source_sha256","")
+          if fingerprint and not valid_sha(fingerprint):raise ValueError("Invalid source fingerprint")
+          visual = j.get("visual_scan",True)
+          if not isinstance(visual,bool):raise ValueError("Invalid visual_scan option")
+          plan = ""
+          matrix = {"include": [{"job_id":job_id,"offset":0,"index_offset":0,"count":0,"artifact":"clips-"+job_id}]}
+          refresh = j.get("refresh_subtitles",False)
+          subtitle_model = j.get("subtitle_model","medium")
+          if not isinstance(refresh,bool) or subtitle_model not in {"small","medium"}:raise ValueError("Invalid subtitle refresh settings")
+          if op in {"cut","scan_cut"}:
+              clips = j.get("clips")
+              if not isinstance(clips,list) or not 1 <= len(clips) <= 2560:
+                  raise ValueError("Provide 1–2560 clips; 10 per render batch")
+              for c in clips:
+                  a,b = float(c["start"]),float(c["end"])
+                  if not (math.isfinite(a) and math.isfinite(b) and 0<=a and 1<=b-a<=180):
+                      raise ValueError("Invalid clip interval")
+              from full_scan import batches
+              matrix = batches(j)
+              indices(j)
+              plan = root_plan(j)
+          source = f"https://github.com/{os.environ['REPOSITORY']}/releases/download/{src}/source.mp4" if src else ""
+          values = dict(job_id=job_id,operation=op,source_url=source,export_tag=export,language=language,model=model,aspect=aspect,matrix=json.dumps(matrix,separators=(",",":")),refresh_subtitles=str(refresh).lower(),subtitle_model=subtitle_model,source_sha256=fingerprint,plan_sha256=plan,visual_scan=str(visual).lower(),brand_sha256=j.get("brand_sha256",""))
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
+              for key,value in values.items(): f.write(f"{key}={value}\n")
+          print(f"Validated: {job_id}, {op}")
+          PY
+
+  export:
+    needs: validate
+    if: needs.validate.outputs.operation == 'export' || needs.validate.outputs.operation == 'prepare_and_export'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download completed clips from the private repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.validate.outputs.export_tag }}
+        run: |
+          mkdir -p export
+          gh release download "$TAG" --repo "$REPO" --dir export --pattern "*.mp4" --pattern "*.srt" --pattern "*.json"
+          test -n "$(find export -maxdepth 1 -name '*.mp4' -print -quit)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: existing-clips-${{ needs.validate.outputs.job_id }}
+          path: export/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1
+
+  prepare:
+    needs: validate
+    if: needs.validate.outputs.operation == 'prepare' || needs.validate.outputs.operation == 'prepare_and_export'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      JOB_ID: ${{ needs.validate.outputs.job_id }}
+      VIDEO_URL: ${{ needs.validate.outputs.source_url }}
+      LANGUAGE: ${{ needs.validate.outputs.language }}
+      WHISPER_MODEL: ${{ needs.validate.outputs.model }}
+      WORKER_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify immutable Core snapshot and fonts
+        run: python3 scripts/verify_core.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and Faster Whisper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install 'faster-whisper>=1.0,<2'
+      - name: Transcribe full source
+        run: python scripts/prepare_video.py
+      - name: Create full coverage review windows
+        run: python scripts/full_scan.py windows "/tmp/output/$JOB_ID/transcript.json" "/tmp/output/$JOB_ID/review-windows.json" --template "/tmp/output/$JOB_ID/review-template.json"
+      - name: Install local OCR (Vietnamese and English)
+        if: needs.validate.outputs.visual_scan == 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng tesseract-ocr-vie
+          python -m pip install 'Pillow>=10,<13'
+      - name: Sample complete visual timeline and index scene changes
+        if: needs.validate.outputs.visual_scan == 'true'
+        run: |
+          OUT="/tmp/output/$JOB_ID"
+          if python scripts/visual_scan.py "/tmp/work/$JOB_ID/source.mp4" "$OUT/transcript.json" "$OUT/visual"; then
+            echo "Visual index created; verify OCR status in visual-index.json."
+          else
+            echo "::warning::Visual index unavailable; transcript retained, visual review required."
+            rm -f "$OUT/visual/visual-index.json"
+            printf '%s\n' '{"status":"unavailable","note":"Visual scan failed; do not treat transcript-only review as visual approval."}' > "$OUT/visual-status.json"
+          fi
+      - name: Create compact, resumable review pack
+        run: |
+          OUT="/tmp/output/$JOB_ID"
+          if [ -f "$OUT/visual/visual-index.json" ]; then
+            python scripts/review_pack.py pack "$OUT/transcript.json" "$OUT/review-pack" --visual-index "$OUT/visual/visual-index.json"
+          else
+            python scripts/review_pack.py pack "$OUT/transcript.json" "$OUT/review-pack"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcript-${{ needs.validate.outputs.job_id }}
+          path: /tmp/output/${{ needs.validate.outputs.job_id }}/
+          if-no-files-found: error
+          retention-days: 30
+
+  cut:
+    needs: validate
+    if: needs.validate.outputs.operation == 'cut' || needs.validate.outputs.operation == 'scan_cut'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.validate.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      JOB_ID: ${{ matrix.job_id }}
+      CLIP_OFFSET: ${{ matrix.index_offset }}
+      BATCH_OFFSET: ${{ matrix.offset }}
+      BATCH_COUNT: ${{ matrix.count }}
+      REFRESH_SUBTITLES: ${{ needs.validate.outputs.refresh_subtitles }}
+      SUBTITLE_MODEL: ${{ needs.validate.outputs.subtitle_model }}
+      PLAN_SHA256: ${{ needs.validate.outputs.plan_sha256 }}
+      SOURCE_SHA256: ${{ needs.validate.outputs.source_sha256 }}
+      BRAND_SHA256: ${{ needs.validate.outputs.brand_sha256 }}
+      VIDEO_URL: ${{ needs.validate.outputs.source_url }}
+      ASPECT: ${{ needs.validate.outputs.aspect }}
+      WORKER_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify immutable Core snapshot and fonts
+        run: python3 scripts/verify_core.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core
+          python -m pip install 'Pillow>=10,<13'
+          if [ "$REFRESH_SUBTITLES" = true ]; then python -m pip install 'faster-whisper>=1.0,<2'; fi
+      - name: Render reviewed clip plan
+        run: |
+          python - <<'PY'
+          import os, subprocess, json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"scripts")
+          from retry_plan import indices
+          job=json.loads(Path("queue/job.json").read_text(encoding="utf-8"))
+          all_clips=job["clips"]
+          offset,count = int(os.environ["BATCH_OFFSET"]),int(os.environ["BATCH_COUNT"])
+          clips = all_clips[offset:offset+count]
+          if len(clips)!=count: raise ValueError("Incomplete batch")
+          batch_indices=indices(job)[offset:offset+count]
+          subprocess.run(["python", "scripts/cut_clips.py"], env=dict(os.environ, CLIPS=json.dumps(clips,ensure_ascii=False),CLIP_INDICES=json.dumps(batch_indices)),check=True)
+          PY
+      - name: Technical QA of every completed clip (including partial batches)
+        if: always() && !cancelled()
+        run: |
+          python - <<'PY'
+          import os,sys,json,subprocess
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from retry_plan import indices
+          job=json.loads(Path("queue/job.json").read_text())
+          offset,count=int(os.environ["BATCH_OFFSET"]),int(os.environ["BATCH_COUNT"])
+          cmd=["python","scripts/qa_batch.py",f"/tmp/output/{os.environ['JOB_ID']}","--expected",str(count),
+               "--indices",json.dumps(indices(job)[offset:offset+count]),"--previews","--plan-sha256",os.environ["PLAN_SHA256"]]
+          if os.environ.get("SOURCE_SHA256"):cmd+=["--source-sha256",os.environ["SOURCE_SHA256"]]
+          subprocess.run(cmd,check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.artifact }}
+          path: /tmp/output/${{ matrix.job_id }}/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 1
+
+

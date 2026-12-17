@@ -1,0 +1,172 @@
+{
+  "base_hashtags": [
+    "#VanHi",
+    "#AIAgent"
+  ],
+  "brand": "Văn Hỉ",
+  "cta": "Theo dõi Văn Hỉ để học thêm AI Agent. Khám phá tại https://vanhi.id.vn",
+  "minimum_ratings": {
+    "accuracy": 4,
+    "standalone": 3
+  },
+  "minimum_score": 70,
+  "platforms": {
+    "facebook": {
+      "caption_chars": 520,
+      "hashtags": 5,
+      "label": "Facebook Reels",
+      "slot": "19:30",
+      "title_chars": 100
+    },
+    "tiktok": {
+      "caption_chars": 320,
+      "hashtags": 4,
+      "label": "TikTok",
+      "slot": "12:00",
+      "title_chars": 90
+    },
+    "youtube": {
+      "caption_chars": 520,
+      "hashtags": 4,
+      "label": "YouTube Shorts",
+      "slot": "20:00",
+      "title_chars": 90
+    }
+  },
+  "rubric": {
+    "accuracy": 10,
+    "clarity": 20,
+    "hook": 20,
+    "novelty": 10,
+    "practical_value": 25,
+    "standalone": 15
+  },
+  "timezone": "Asia/Ho_Chi_Minh",
+  "topic_cooldown_days": 2,
+  "topics": [
+    {
+      "hashtags": [
+        "#Automation",
+        "#Workflow"
+      ],
+      "id": "automation",
+      "keywords": [
+        "workflow",
+        "quy trình",
+        "tự động",
+        "nhân bản",
+        "webhook",
+        "github actions",
+        "lịch đăng"
+      ],
+      "label": "Workflow và tự động hóa"
+    },
+    {
+      "hashtags": [
+        "#MarketingAI",
+        "#SEO"
+      ],
+      "id": "marketing",
+      "keywords": [
+        "seo",
+        "website",
+        "landing page",
+        "quảng cáo",
+        "marketing",
+        "google ads",
+        "từ khóa"
+      ],
+      "label": "Website, SEO và Marketing"
+    },
+    {
+      "hashtags": [
+        "#KinhDoanh",
+        "#CRM"
+      ],
+      "id": "sales",
+      "keywords": [
+        "bán hàng",
+        "phễu",
+        "lead",
+        "crm",
+        "chăm sóc khách",
+        "doanh nghiệp",
+        "email"
+      ],
+      "label": "Kinh doanh và CRM"
+    },
+    {
+      "hashtags": [
+        "#ThucHanhAI",
+        "#CongCuAI"
+      ],
+      "id": "tools",
+      "keywords": [
+        "demo",
+        "thực hành",
+        "cài đặt",
+        "github",
+        "wordPress",
+        "chatgpt",
+        "google drive",
+        "pdf",
+        "api",
+        "tạo file"
+      ],
+      "label": "Thực hành công cụ AI"
+    },
+    {
+      "hashtags": [
+        "#ContentAI",
+        "#Shorts"
+      ],
+      "id": "content",
+      "keywords": [
+        "video",
+        "shorts",
+        "youtube",
+        "tiktok",
+        "nội dung",
+        "viết bài",
+        "thumbnail"
+      ],
+      "label": "Sản xuất nội dung"
+    },
+    {
+      "hashtags": [
+        "#KiemChung",
+        "#AnToanAI"
+      ],
+      "id": "risk",
+      "keywords": [
+        "pháp luật",
+        "pháp lý",
+        "rủi ro",
+        "bảo mật",
+        "kiểm chứng",
+        "quy định",
+        "hợp đồng"
+      ],
+      "label": "An toàn và kiểm chứng"
+    },
+    {
+      "hashtags": [
+        "#HermesAgent",
+        "#NhanVienAo"
+      ],
+      "id": "agent",
+      "keywords": [
+        "nhân viên ảo",
+        "ai agent",
+        "hermes",
+        "tư duy",
+        "giao việc",
+        "bộ nhớ",
+        "kỹ năng"
+      ],
+      "label": "AI Agent và tư duy làm việc"
+    }
+  ],
+  "version": 1,
+  "website": "https://vanhi.id.vn"
+}

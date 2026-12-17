@@ -1,0 +1,25 @@
+name: AutoClip V2.7 project checks
+on:
+  push:
+    paths: ['scripts/**', 'tests/**', 'config/**', 'core.lock.json', '.github/workflows/**', 'assets/fonts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  AUTOCLIP_PROJECT_REQUIRED: "1"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/verify_core.py
+      - run: python -m pip install 'Pillow>=10,<13'
+      - run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: python scripts/brand_profile.py status
+      - run: python scripts/operations.py brief

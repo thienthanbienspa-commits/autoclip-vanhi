@@ -1,0 +1,56 @@
+{
+  "hook_types": [
+    "question",
+    "direct_benefit",
+    "demo",
+    "problem",
+    "story",
+    "other"
+  ],
+  "lookback_days": 180,
+  "metrics": {
+    "average_watch_pct": {
+      "minimum_absolute_lift": 5,
+      "minimum_relative_lift": 0
+    },
+    "completion_pct": {
+      "minimum_absolute_lift": 5,
+      "minimum_relative_lift": 0
+    },
+    "followers_per_1000_views": {
+      "minimum_absolute_lift": 2,
+      "minimum_relative_lift": 0.15
+    },
+    "interactions_per_1000_views": {
+      "minimum_absolute_lift": 5,
+      "minimum_relative_lift": 0.15
+    },
+    "shares_per_1000_views": {
+      "minimum_absolute_lift": 2,
+      "minimum_relative_lift": 0.15
+    },
+    "views": {
+      "minimum_absolute_lift": 100,
+      "minimum_relative_lift": 0.2
+    }
+  },
+  "minimum_cohort_posts": 12,
+  "minimum_group_posts": 5,
+  "minimum_views_for_rates": 100,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "tolerance_hours": 12,
+  "topic_ids": [
+    "automation",
+    "marketing",
+    "sales",
+    "tools",
+    "content",
+    "risk",
+    "agent"
+  ],
+  "version": 1,
+  "windows_days": [
+    7,
+    28
+  ]
+}

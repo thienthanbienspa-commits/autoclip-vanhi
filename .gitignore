@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+assets/fonts/*.ttf
+*.mp4
+*.wav
+*.srt
+*.zip
+*.lock
+!core.lock.json
+.env
+.env.*
+private/
+work/
+output/

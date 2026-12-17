@@ -1,0 +1,27 @@
+{
+  "cta_detail": "để học thêm AI Agent",
+  "cta_heading": "FOLLOW",
+  "cta_label": "KHÁM PHÁ TẠI",
+  "enabled": true,
+  "hashtags": [
+    "#VanHi",
+    "#AIAgent"
+  ],
+  "name": "Văn Hỉ",
+  "palette": {
+    "accent": "#68DDE8",
+    "bottom": "#153857",
+    "highlight": "#F9D477",
+    "line": "#47718D",
+    "muted": "#A8BDD2",
+    "panel": "#102437",
+    "text": "#F4F8FE",
+    "top": "#08142D"
+  },
+  "project_id": "vanhi",
+  "repository": "thienthanbienspa-commits/autoclip-vanhi",
+  "series": "NHÂN VIÊN ẢO ĐẦU TIÊN",
+  "speaker": "Văn Hỉ",
+  "version": 1,
+  "website": "https://vanhi.id.vn"
+}

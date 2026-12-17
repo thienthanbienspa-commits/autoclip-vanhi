@@ -1,0 +1,71 @@
+{
+  "review_variants": [
+    {
+      "suggestion": "Hermes Agent",
+      "variants": [
+        "Hermes agent",
+        "Héc mét",
+        "Hẹc mét",
+        "Hơ mét"
+      ]
+    },
+    {
+      "suggestion": "GitHub",
+      "variants": [
+        "gít háp",
+        "gít húp"
+      ]
+    },
+    {
+      "suggestion": "WordPress",
+      "variants": [
+        "quơ pờ rét",
+        "quớt pờ rét"
+      ]
+    },
+    {
+      "suggestion": "AI Agent",
+      "variants": [
+        "ê ai agent",
+        "ây ai agent"
+      ]
+    },
+    {
+      "suggestion": "Văn Hỉ",
+      "variants": [
+        "Văn Hỷ"
+      ]
+    }
+  ],
+  "terms": [
+    "Văn Hỉ",
+    "Hermes Agent",
+    "AI Agent",
+    "ChatGPT",
+    "OpenAI",
+    "GitHub",
+    "GitHub Actions",
+    "Cloudflare",
+    "WordPress",
+    "Google Drive",
+    "Google Sheets",
+    "Google Ads",
+    "Google Search Console",
+    "Google Analytics",
+    "SEO",
+    "API",
+    "PDF",
+    "FFmpeg",
+    "Whisper",
+    "landing page",
+    "webhook",
+    "workflow",
+    "CRM",
+    "Brevo",
+    "TikTok",
+    "YouTube",
+    "Facebook",
+    "vanhi.id.vn"
+  ],
+  "version": 1
+}

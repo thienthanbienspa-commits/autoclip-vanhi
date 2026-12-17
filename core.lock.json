@@ -1,0 +1,37 @@
+{
+  "core_commit": "7cc645dba1411e65bc105351e5f7487c00f5bf2c",
+  "engine_version": "2.7",
+  "files": {
+    ".github/workflows/agent-queue.yml": "43dc330b43f5fcc2b00ad7ec43297192da10c4d82fbb02bbe4a152c37d02f552",
+    ".github/workflows/project-tests.yml": "48be04012ff6027ce8f72b88c1cf126a2383d6b8a09775ac22eab3d26f7af18b",
+    "assets/fonts/BeVietnamPro-Bold.ttf.b64": "99b6d622ac11872b51f9edfa4204f9b222682fac504afae7d763c043ed836c83",
+    "assets/fonts/BeVietnamPro-Regular.ttf.b64": "620b5104e0f26afb09c880defaa345920f87d52ae1042c6b6d38c46b12aeeb40",
+    "assets/fonts/OFL.txt": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85",
+    "scripts/brand_profile.py": "c7cb035407e78a6a1717fea98305dabd85fcb5f803a4f504ec57029ed0a8147d",
+    "scripts/catalog.py": "ee8da72a2f15a8226b78b23f4fa77605c62a5877f5b2ec9c654e5ee8824c240a",
+    "scripts/cut_clips.py": "b69dadabf82e193a99471f7efc76707504679a3d427645c85df12f50574ff633",
+    "scripts/dashboard.py": "7abf2e71eff7b7c92703c891f7c3cad012b123425a2b997a3c19323dc3dfccca",
+    "scripts/full_scan.py": "0286fe34298808fccbede107654aa788f7ada5228f89aae34f5712ddd8bbeda9",
+    "scripts/glossary.py": "5fb5dc14e7b69c024207fbf15e51dfa3f17994e2c39b91941a07a47efb01957f",
+    "scripts/learning.py": "68e270526aa2b9376e176ec749049198b6a680d7ef271ed87e0914aec911c55d",
+    "scripts/operations.py": "cc3310960b8876119ef7ea1b1b9a583348abe0a38baf1fbea0599290c3be21f0",
+    "scripts/prepare_video.py": "de04ea00a088427bb0c4d7adf9e3aa53e58aef0a140f96d3e2ec8efa9aa4c11b",
+    "scripts/publishing.py": "05cf224382f6bcf69523dee5a321f43a1c09f9f890411816f3a9175138828716",
+    "scripts/qa_batch.py": "108f5473768e14848628c85cc850b7f4f5524dab33ab4560c3ade978811e4d92",
+    "scripts/retry_plan.py": "d528bd8d27f44c9ec35b48a1461b6116d8499f7c551dcd18514a3be94662251b",
+    "scripts/review_pack.py": "317cb461935c3fc574bee4cf37a165b19e08e31d6d4fdc61c7595fdc5ca1314c",
+    "scripts/screen_roi.py": "7042ee26ae1ac2676ac04732dfc15785fa2fd064b26a44dcbaab4ae737219ab3",
+    "scripts/shorts_pro.py": "cbf574764dc395780c5701994b56eedee1867fa5ac29b6a6ebf2a0c28073b8ae",
+    "scripts/source_identity.py": "a626808e5ada51b367c722124e9d8b4f92e9ed4f251184805461f00c7e466ef2",
+    "scripts/subtitle_refresh.py": "55a200a913267763e3ce6dae20e0ec5533959bb9f6dc2d346e15f7f911a6251c",
+    "scripts/thumbnail.py": "8a5f95c511b58133d4d3f9737e52d28bd16ea2d81636a56b408535ea3367ee3e",
+    "scripts/verify_core.py": "216734fa66b0ca01b1e74c40a818dbe17472acadfda4e747d962c2dd8f1ec62d",
+    "scripts/visual_scan.py": "2414b2f3b5ccc6d044c3ddc4ea714b8fbf6b9041d30c0e5ee4689beb9d2fa31e",
+    "tests/test_brand_profile_v27.py": "5c8ffc9b1e5915118a56fc7aca70691f50b7a4cb7fe6be8c63713e9b0410dcc4"
+  },
+  "fonts": {
+    "BeVietnamPro-Bold.ttf": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847",
+    "BeVietnamPro-Regular.ttf": "cd1ef6e9d7db28ad5cdb88a65ccbe693870e60d340b791f349d248342b4fe4c3"
+  },
+  "version": 1
+}
