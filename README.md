@@ -1,6 +1,9 @@
 # AutoClip — Văn Hỉ
 Private project thienthanbienspa-commits/autoclip-vanhi. Engine V2.7 pinned to 7cc645dba1411e65bc105351e5f7487c00f5bf2c. Runtime uses only this repository's GITHUB_TOKEN (contents: read). No central repo credential. No source or clip copied from other projects.
 
+## Hermes Agent handoff
+Start with [HERMES_AUTOCLIP_INTEGRATION.md](HERMES_AUTOCLIP_INTEGRATION.md) (Vietnamese): verified queue protocol, full-scan editorial review, retries, private catalog, publishing drafts and feedback. Hermes must independently verify its authorized connection and run the read-only acceptance checks before submitting a source. No automatic publishing or external agent activation.
+
 ## First run
 Verify snapshot: python scripts/verify_core.py. Install FFmpeg and Pillow. Inspect config/brand.json, publishing policy, glossary, learning config. Project enabled: **True**.
 For an unconfirmed brand, fill confirmed name, website, speaker, series, CTA, hashtags, palette; update publishing policy consistently and set enabled true only after approval. Run python scripts/brand_profile.py status before production.
