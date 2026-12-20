@@ -123,6 +123,15 @@ cat "$PREP/review-pack/window-001.txt"  # chỉ ví dụ ID; dùng window kế t
 
 - 300 giây mỗi cửa sổ, cộng 30 giây ngữ cảnh hai đầu; đọc mọi cửa sổ, kể cả đầu/cuối và vùng ít lời. Ghi decision nhỏ từng window, tiếp tục pending sau gián đoạn, không gửi cả transcript nhiều lần. Kiểm tra `VISUAL SIGNALS`/frame tham chiếu và thật sự xem nguồn những đoạn lựa chọn; OCR và ảnh lấy mẫu không bảo đảm an toàn toàn timeline.
 - Chọn **mọi ý độc lập đáng làm Shorts**, không giới hạn 3/5/10 đoạn; 10 là kích thước batch render, không phải quota biên tập. 25–75 giây là khoảng đề xuất, body 12–180 giây theo compiler. Điểm vào/ra đúng nghĩa, giữ điều kiện và kết luận, tránh cắt nhầm ngữ cảnh. Ưu tiên demo thực tế, bài học, cách làm, sai lầm, kết quả có căn cứ; tiêu đề cụ thể và không bịa.
+
+**Tiêu đề clip (T05 trong kế hoạch 90 ngày).** Core `editorial_title()` trong `scripts/shorts_pro.py` chỉ *cắt đôi câu thoại* cho vừa 2 dòng, nên nếu plan không mang tiêu đề thì clip ra có tiêu đề kiểu câu nói bị cắt giữa dòng. Core đã khoá hash (`core.lock.json`) — **không sửa core**. Quy ước bắt buộc khi viết plan:
+
+- `title` trong plan phải là **câu tiêu đề do người biên tập viết** (cụ thể, không bịa, không chép nguyên lời nói).
+- `title_lines` (tuỳ chọn, ưu tiên cao hơn `title`): 1–2 dòng, mỗi dòng **≤64 ký tự**, không bắt đầu bằng từ đệm (`thì/và/mà/nên…`), không kết thúc bằng từ đệm (`…nha/nhé/vậy đó`) và không cắt giữa cụm từ.
+- Soạn và kiểm dạng tiêu đề trước khi submit (chạy được local, không cần quota):
+  `python3 scripts/title_editor.py --text "<câu gốc>" --youtube` (in ra `title_lines` dán vào plan) và
+  `python3 scripts/title_editor.py --kiem "<tiêu đề> | <dòng 2>"` (thoát mã 1 nếu chưa đạt).
+- Công cụ này là lớp project (`scripts/title_editor.py`, `tests/test_title_editor.py`) — không nằm trong `core.lock.json`, nên `python3 scripts/verify_core.py` vẫn phải in "Core V2.7 … verified".
 - Mỗi clip thuộc window chứa trung điểm; mỗi ID phải thật trong packet; trim tùy chọn nằm trong chính segment đầu/cuối. Chừa context đủ để không cắt câu. Review chọn theo giá trị, không theo độ dài hoặc điểm viral duy nhất.
 - Dùng `layout: full` cho nguồn màn hình-only hoặc full frame đã kiểm tra. Dùng `layout: screen` chỉ khi hình học chia sẻ màn hình đã xác minh suốt clip; có thể truyền `screen_roi:[x,y,w,h]` chuẩn hóa 0..1 nếu đã đo, không đoán. ROI không được lộ chat, thông tin đăng nhập, ảnh cá nhân. Không cần khuôn mặt. Visual-only ý hay có thể ghi `visual_followups` với scene IDs thật và lý do; compiler speech hiện tại không tự làm clip visual-only, cần quy trình riêng được duyệt.
 - Review glossary (Hermes, API, CRM... theo config) và nghe chỗ ASR khó; không sửa lời nói thành điều khác. Bỏ khoảng chờ, phần riêng tư, hứa hẹn không có căn cứ; gắn legal_notice=true nếu đúng ngữ cảnh ví dụ pháp lý. 
